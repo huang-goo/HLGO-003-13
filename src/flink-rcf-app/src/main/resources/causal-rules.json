@@ -1,0 +1,532 @@
+{
+  "graphId": "tep-causal-graph-v1",
+  "name": "Tennessee Eastman Process Causal Rule Graph",
+  "description": "Causal rule graph for TEP industrial process with stream6/9/11 analysis",
+  "version": 1,
+  "lastUpdated": "2024-01-01T00:00:00Z",
+  "nodes": [
+    {
+      "id": "anomaly_stream6",
+      "name": "Stream 6 Anomaly",
+      "streamId": "stream6",
+      "type": "ANOMALY",
+      "attributes": {
+        "description": "Reactor Feed Analysis stream anomaly",
+        "samplingFrequency": "6min",
+        "deadTime": "6min",
+        "metrics": "xmeas_6,xmeas_7,xmeas_8,xmeas_9"
+      }
+    },
+    {
+      "id": "anomaly_stream9",
+      "name": "Stream 9 Anomaly",
+      "streamId": "stream9",
+      "type": "ANOMALY",
+      "attributes": {
+        "description": "Purge Gas Analysis stream anomaly",
+        "samplingFrequency": "6min",
+        "deadTime": "6min",
+        "metrics": "xmeas_10,xmeas_11,xmeas_12,xmeas_13"
+      }
+    },
+    {
+      "id": "anomaly_stream11",
+      "name": "Stream 11 Anomaly",
+      "streamId": "stream11",
+      "type": "ANOMALY",
+      "attributes": {
+        "description": "Product Analysis stream anomaly",
+        "samplingFrequency": "15min",
+        "deadTime": "15min",
+        "metrics": "xmeas_15,xmeas_16,xmeas_17,xmeas_18,xmeas_19"
+      }
+    },
+    {
+      "id": "component_reactor_feed",
+      "name": "Reactor Feed System",
+      "streamId": "stream6",
+      "type": "COMPONENT",
+      "attributes": {
+        "description": "Reactor feed composition and flow control system",
+        "componentType": "FEED_SYSTEM",
+        "location": "Upstream"
+      }
+    },
+    {
+      "id": "component_reactor",
+      "name": "Reactor",
+      "streamId": "stream6",
+      "type": "COMPONENT",
+      "attributes": {
+        "description": "Main chemical reactor",
+        "componentType": "REACTOR",
+        "location": "Core"
+      }
+    },
+    {
+      "id": "component_separator",
+      "name": "Separator",
+      "streamId": "stream9",
+      "type": "COMPONENT",
+      "attributes": {
+        "description": "Gas-liquid separator unit",
+        "componentType": "SEPARATOR",
+        "location": "Midstream"
+      }
+    },
+    {
+      "id": "component_purge_gas",
+      "name": "Purge Gas System",
+      "streamId": "stream9",
+      "type": "COMPONENT",
+      "attributes": {
+        "description": "Purge gas extraction and analysis system",
+        "componentType": "PURGE_SYSTEM",
+        "location": "Midstream"
+      }
+    },
+    {
+      "id": "component_product_stripper",
+      "name": "Product Stripper",
+      "streamId": "stream11",
+      "type": "COMPONENT",
+      "attributes": {
+        "description": "Product stripping and purification column",
+        "componentType": "STRIPPER",
+        "location": "Downstream"
+      }
+    },
+    {
+      "id": "component_product_analysis",
+      "name": "Product Analysis System",
+      "streamId": "stream11",
+      "type": "COMPONENT",
+      "attributes": {
+        "description": "Product quality analysis and monitoring system",
+        "componentType": "ANALYZER",
+        "location": "Downstream"
+      }
+    },
+    {
+      "id": "metric_stream6_temp",
+      "name": "Stream 6 Temperature",
+      "streamId": "stream6",
+      "type": "METRIC",
+      "attributes": {
+        "metricName": "xmeas_9",
+        "unit": "Celsius",
+        "description": "Reactor feed temperature"
+      }
+    },
+    {
+      "id": "metric_stream6_pressure",
+      "name": "Stream 6 Pressure",
+      "streamId": "stream6",
+      "type": "METRIC",
+      "attributes": {
+        "metricName": "xmeas_6",
+        "unit": "kPa",
+        "description": "Reactor feed pressure"
+      }
+    },
+    {
+      "id": "metric_stream9_concentration",
+      "name": "Stream 9 Concentration",
+      "streamId": "stream9",
+      "type": "METRIC",
+      "attributes": {
+        "metricName": "xmeas_10",
+        "unit": "mol%",
+        "description": "Purge gas component concentration"
+      }
+    },
+    {
+      "id": "metric_stream11_purity",
+      "name": "Stream 11 Product Purity",
+      "streamId": "stream11",
+      "type": "METRIC",
+      "attributes": {
+        "metricName": "xmeas_15",
+        "unit": "mol%",
+        "description": "Product stream purity measurement"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_s6_to_s9",
+      "sourceNodeId": "anomaly_stream6",
+      "targetNodeId": "anomaly_stream9",
+      "weight": 0.8,
+      "expectedDelayMs": 360000,
+      "maxDelayMs": 720000,
+      "type": "TEMPORAL_CAUSAL",
+      "attributes": {
+        "description": "Stream 6 anomaly propagates to stream 9 through process flow",
+        "propagationMechanism": "material_flow",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "edge_s9_to_s11",
+      "sourceNodeId": "anomaly_stream9",
+      "targetNodeId": "anomaly_stream11",
+      "weight": 0.85,
+      "expectedDelayMs": 900000,
+      "maxDelayMs": 1800000,
+      "type": "TEMPORAL_CAUSAL",
+      "attributes": {
+        "description": "Stream 9 anomaly propagates to stream 11 through separation process",
+        "propagationMechanism": "separation_process",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "edge_s6_to_s11_direct",
+      "sourceNodeId": "anomaly_stream6",
+      "targetNodeId": "anomaly_stream11",
+      "weight": 0.6,
+      "expectedDelayMs": 1260000,
+      "maxDelayMs": 2520000,
+      "type": "TEMPORAL_CAUSAL",
+      "attributes": {
+        "description": "Direct causal link from stream 6 to stream 11",
+        "propagationMechanism": "direct_process_flow",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "edge_reactor_feed_to_s6_anomaly",
+      "sourceNodeId": "component_reactor_feed",
+      "targetNodeId": "anomaly_stream6",
+      "weight": 0.9,
+      "expectedDelayMs": 60000,
+      "maxDelayMs": 300000,
+      "type": "STRUCTURAL_CAUSAL",
+      "attributes": {
+        "description": "Reactor feed system fault causes stream 6 measurement anomalies",
+        "causalDirection": "component_to_anomaly"
+      }
+    },
+    {
+      "id": "edge_reactor_to_s6_anomaly",
+      "sourceNodeId": "component_reactor",
+      "targetNodeId": "anomaly_stream6",
+      "weight": 0.95,
+      "expectedDelayMs": 30000,
+      "maxDelayMs": 180000,
+      "type": "STRUCTURAL_CAUSAL",
+      "attributes": {
+        "description": "Reactor malfunction causes feed stream anomalies",
+        "causalDirection": "component_to_anomaly"
+      }
+    },
+    {
+      "id": "edge_separator_to_s9_anomaly",
+      "sourceNodeId": "component_separator",
+      "targetNodeId": "anomaly_stream9",
+      "weight": 0.9,
+      "expectedDelayMs": 120000,
+      "maxDelayMs": 600000,
+      "type": "STRUCTURAL_CAUSAL",
+      "attributes": {
+        "description": "Separator malfunction causes purge gas anomalies",
+        "causalDirection": "component_to_anomaly"
+      }
+    },
+    {
+      "id": "edge_purge_to_s9_anomaly",
+      "sourceNodeId": "component_purge_gas",
+      "targetNodeId": "anomaly_stream9",
+      "weight": 0.85,
+      "expectedDelayMs": 60000,
+      "maxDelayMs": 300000,
+      "type": "STRUCTURAL_CAUSAL",
+      "attributes": {
+        "description": "Purge gas system fault causes stream 9 anomalies",
+        "causalDirection": "component_to_anomaly"
+      }
+    },
+    {
+      "id": "edge_stripper_to_s11_anomaly",
+      "sourceNodeId": "component_product_stripper",
+      "targetNodeId": "anomaly_stream11",
+      "weight": 0.92,
+      "expectedDelayMs": 180000,
+      "maxDelayMs": 900000,
+      "type": "STRUCTURAL_CAUSAL",
+      "attributes": {
+        "description": "Product stripper malfunction causes product quality anomalies",
+        "causalDirection": "component_to_anomaly"
+      }
+    },
+    {
+      "id": "edge_analysis_to_s11_anomaly",
+      "sourceNodeId": "component_product_analysis",
+      "targetNodeId": "anomaly_stream11",
+      "weight": 0.7,
+      "expectedDelayMs": 10000,
+      "maxDelayMs": 60000,
+      "type": "STRUCTURAL_CAUSAL",
+      "attributes": {
+        "description": "Analysis system drift causes apparent product anomalies",
+        "causalDirection": "component_to_anomaly",
+        "note": "May be measurement artifact"
+      }
+    },
+    {
+      "id": "metric_temp_to_s6",
+      "sourceNodeId": "metric_stream6_temp",
+      "targetNodeId": "anomaly_stream6",
+      "weight": 0.75,
+      "expectedDelayMs": 0,
+      "maxDelayMs": 60000,
+      "type": "CORRELATION",
+      "attributes": {
+        "description": "Temperature metric correlates with stream 6 anomaly"
+      }
+    },
+    {
+      "id": "metric_pressure_to_s6",
+      "sourceNodeId": "metric_stream6_pressure",
+      "targetNodeId": "anomaly_stream6",
+      "weight": 0.7,
+      "expectedDelayMs": 0,
+      "maxDelayMs": 60000,
+      "type": "CORRELATION",
+      "attributes": {
+        "description": "Pressure metric correlates with stream 6 anomaly"
+      }
+    },
+    {
+      "id": "metric_conc_to_s9",
+      "sourceNodeId": "metric_stream9_concentration",
+      "targetNodeId": "anomaly_stream9",
+      "weight": 0.8,
+      "expectedDelayMs": 0,
+      "maxDelayMs": 60000,
+      "type": "CORRELATION",
+      "attributes": {
+        "description": "Concentration metric correlates with stream 9 anomaly"
+      }
+    },
+    {
+      "id": "metric_purity_to_s11",
+      "sourceNodeId": "metric_stream11_purity",
+      "targetNodeId": "anomaly_stream11",
+      "weight": 0.85,
+      "expectedDelayMs": 0,
+      "maxDelayMs": 60000,
+      "type": "CORRELATION",
+      "attributes": {
+        "description": "Purity metric correlates with stream 11 anomaly"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "ruleId": "rule_s6_causes_s9",
+      "ruleName": "Stream 6 Anomaly Causes Stream 9 Anomaly",
+      "description": "When stream 6 shows anomalous behavior, stream 9 typically follows within 6-12 minutes due to material flow",
+      "priority": 8,
+      "weight": 0.9,
+      "ruleType": "TEMPORAL_CAUSAL",
+      "sourceNodeId": "anomaly_stream6",
+      "targetNodeId": "anomaly_stream9",
+      "expectedLatencyMs": 360000,
+      "conditionExpressions": [
+        "source.anomalyScore > threshold",
+        "target.anomalyScore > threshold",
+        "timeDiff > expectedLatency * 0.5",
+        "timeDiff < expectedLatency * 2.0"
+      ],
+      "parameters": {
+        "threshold": "3.0",
+        "minSeverity": "MEDIUM"
+      },
+      "explanationTemplate": "Stream 6 (Reactor Feed) anomaly at {sourceTime} propagated downstream to Stream 9 (Purge Gas) after {delay}, consistent with expected process flow dynamics.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "ruleId": "rule_s9_causes_s11",
+      "ruleName": "Stream 9 Anomaly Causes Stream 11 Anomaly",
+      "description": "When stream 9 shows anomalous behavior, stream 11 typically follows within 15-30 minutes through separation process",
+      "priority": 8,
+      "weight": 0.9,
+      "ruleType": "TEMPORAL_CAUSAL",
+      "sourceNodeId": "anomaly_stream9",
+      "targetNodeId": "anomaly_stream11",
+      "expectedLatencyMs": 900000,
+      "conditionExpressions": [
+        "source.anomalyScore > threshold",
+        "target.anomalyScore > threshold",
+        "timeDiff > expectedLatency * 0.5",
+        "timeDiff < expectedLatency * 2.0"
+      ],
+      "parameters": {
+        "threshold": "3.0",
+        "minSeverity": "MEDIUM"
+      },
+      "explanationTemplate": "Stream 9 (Purge Gas) anomaly at {sourceTime} propagated to Stream 11 (Product) after {delay}, consistent with separation process dynamics.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "ruleId": "rule_s6_direct_s11",
+      "ruleName": "Stream 6 Direct Effect on Stream 11",
+      "description": "Stream 6 anomaly can have direct impact on stream 11 bypassing stream 9 detection",
+      "priority": 6,
+      "weight": 0.7,
+      "ruleType": "TEMPORAL_CAUSAL",
+      "sourceNodeId": "anomaly_stream6",
+      "targetNodeId": "anomaly_stream11",
+      "expectedLatencyMs": 1260000,
+      "conditionExpressions": [
+        "source.anomalyScore > threshold",
+        "target.anomalyScore > threshold",
+        "stream9.anomalyScore < threshold * 0.5"
+      ],
+      "parameters": {
+        "threshold": "3.0"
+      },
+      "explanationTemplate": "Stream 6 anomaly shows direct correlation with Stream 11 product quality issue, with intermediate stream 9 showing milder effects.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "ruleId": "rule_reactor_feed_root_cause",
+      "ruleName": "Reactor Feed System as Root Cause",
+      "description": "Reactor feed system component fault is a common root cause of upstream anomalies",
+      "priority": 7,
+      "weight": 0.85,
+      "ruleType": "STRUCTURAL_CAUSAL",
+      "sourceNodeId": "component_reactor_feed",
+      "targetNodeId": "anomaly_stream6",
+      "expectedLatencyMs": 60000,
+      "conditionExpressions": [
+        "target.anomalyScore > highThreshold",
+        "target.severity >= HIGH",
+        "stream9.anomalyScore > mediumThreshold"
+      ],
+      "parameters": {
+        "highThreshold": "5.0",
+        "mediumThreshold": "2.0"
+      },
+      "explanationTemplate": "Reactor feed system malfunction suspected as root cause. High severity anomaly in feed stream with cascading effects.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "ruleId": "rule_reactor_root_cause",
+      "ruleName": "Reactor as Root Cause",
+      "description": "Reactor core malfunction can cause widespread anomalies across multiple streams",
+      "priority": 9,
+      "weight": 0.95,
+      "ruleType": "STRUCTURAL_CAUSAL",
+      "sourceNodeId": "component_reactor",
+      "targetNodeId": "anomaly_stream6",
+      "expectedLatencyMs": 30000,
+      "conditionExpressions": [
+        "target.anomalyScore > criticalThreshold",
+        "stream9.anomalyScore > highThreshold",
+        "stream11.anomalyScore > highThreshold",
+        "cascadingPattern = true"
+      ],
+      "parameters": {
+        "criticalThreshold": "8.0",
+        "highThreshold": "4.0"
+      },
+      "explanationTemplate": "CRITICAL: Reactor malfunction indicated by simultaneous high-severity anomalies across all three process streams with cascading pattern.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "ruleId": "rule_separator_root_cause",
+      "ruleName": "Separator as Root Cause",
+      "description": "Separator unit malfunction affects downstream product quality",
+      "priority": 7,
+      "weight": 0.85,
+      "ruleType": "STRUCTURAL_CAUSAL",
+      "sourceNodeId": "component_separator",
+      "targetNodeId": "anomaly_stream9",
+      "expectedLatencyMs": 120000,
+      "conditionExpressions": [
+        "target.anomalyScore > highThreshold",
+        "stream11.anomalyScore > mediumThreshold",
+        "stream6.anomalyScore < lowThreshold"
+      ],
+      "parameters": {
+        "highThreshold": "5.0",
+        "mediumThreshold": "2.0",
+        "lowThreshold": "1.5"
+      },
+      "explanationTemplate": "Separator unit malfunction suspected. Anomaly originates at stream 9 with downstream impact on product stream, while upstream stream 6 remains normal.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "ruleId": "rule_stripper_root_cause",
+      "ruleName": "Product Stripper as Root Cause",
+      "description": "Product stripper malfunction affects final product quality only",
+      "priority": 6,
+      "weight": 0.8,
+      "ruleType": "STRUCTURAL_CAUSAL",
+      "sourceNodeId": "component_product_stripper",
+      "targetNodeId": "anomaly_stream11",
+      "expectedLatencyMs": 180000,
+      "conditionExpressions": [
+        "target.anomalyScore > highThreshold",
+        "stream9.anomalyScore < lowThreshold",
+        "stream6.anomalyScore < lowThreshold"
+      ],
+      "parameters": {
+        "highThreshold": "5.0",
+        "lowThreshold": "1.5"
+      },
+      "explanationTemplate": "Product stripper column malfunction suspected. Product quality anomaly isolated to stream 11 with no upstream indicators.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "ruleId": "rule_measurement_drift_s11",
+      "ruleName": "Stream 11 Measurement Drift",
+      "description": "Product analysis system drift can cause false positive anomalies",
+      "priority": 5,
+      "weight": 0.6,
+      "ruleType": "PATTERN_MATCH",
+      "sourceNodeId": "component_product_analysis",
+      "targetNodeId": "anomaly_stream11",
+      "expectedLatencyMs": 10000,
+      "conditionExpressions": [
+        "target.anomalyScore > threshold",
+        "target.anomalyScore < moderateThreshold",
+        "upstreamStreams.normal = true",
+        "pattern = gradual_drift"
+      ],
+      "parameters": {
+        "threshold": "3.0",
+        "moderateThreshold": "5.0"
+      },
+      "explanationTemplate": "Possible measurement system drift. Moderate anomaly in product stream with normal upstream conditions. Recommend verifying analyzer calibration.",
+      "enabled": true,
+      "version": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "updatedAt": "2024-01-01T00:00:00Z"
+    }
+  ]
+}
